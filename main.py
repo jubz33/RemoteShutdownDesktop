@@ -31,8 +31,11 @@ except ImportError:
 # CONFIGURATION
 # =========================
 APP_NAME = "RCTNS"
-FIREBASE_CREDENTIALS_FILE = "firebase_credentials.json"
-FIREBASE_DATABASE_URL = "https://remote-sd-desktop-default-rtdb.asia-southeast1.firebasedatabase.app"
+FIREBASE_CREDENTIALS_FILE = os.environ.get(
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "firebase_credentials.json"
+)
+FIREBASE_DATABASE_URL = os.environ.get("RCTNS_FIREBASE_DATABASE_URL", "")
 startup_mode = "--startup" in sys.argv
 
 status = None
