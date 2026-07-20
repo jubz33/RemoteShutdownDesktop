@@ -9,8 +9,51 @@ RCTNS lets an Android phone monitor and remotely shut down a paired Windows comp
 - Internet access on both devices
 - The `RCTNSSetup.exe` Windows installer
 - The `RCTNS.apk` Android installer
+- A Firebase project configured for RCTNS
 
 The phone and computer do not need to use the same Wi-Fi network, but both must be able to reach Firebase.
+
+## Set up Firebase
+
+Each independent RCTNS deployment must use its own Firebase project. A prebuilt Android APK is tied to the Firebase project used when it was built.
+
+### 1. Create the project and database
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com/).
+2. Open **Build > Realtime Database** and create a database.
+3. Copy the database URL. Depending on its region, it resembles `https://PROJECT_ID-default-rtdb.firebaseio.com` or `https://PROJECT_ID-default-rtdb.REGION.firebasedatabase.app`.
+4. Configure appropriate [Realtime Database Security Rules](https://firebase.google.com/docs/database/security). Do not leave a production database in unrestricted test mode.
+
+### 2. Configure the Android app
+
+Install the Firebase and FlutterFire command-line tools, sign in, and configure the Android app:
+
+```powershell
+npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+cd mobile_app
+flutterfire configure
+```
+
+Select your Firebase project and the Android platform. This generates the project-specific `lib/firebase_options.dart` and Android configuration. Confirm that the generated Android app uses the package name `com.example.mobile_app`, or change the package name in both Firebase and the Android project before building.
+
+Run `flutterfire configure` again whenever the Firebase project, supported platforms, or Firebase products change. See the official [FlutterFire setup guide](https://firebase.google.com/docs/flutter/setup).
+
+### 3. Configure the Windows desktop app
+
+The desktop currently uses the Firebase Admin SDK and therefore requires a service-account credential. In the Firebase console, open **Project settings > Service accounts**, generate a private key, and store the downloaded JSON file securely outside the repository.
+
+Set these user environment variables, replacing both example values:
+
+```powershell
+setx GOOGLE_APPLICATION_CREDENTIALS "C:\secure\path\firebase-service-account.json"
+setx RCTNS_FIREBASE_DATABASE_URL "https://YOUR-DATABASE-URL"
+```
+
+Sign out of Windows and back in, or restart the terminal and RCTNS, so the new environment variables are available. The Windows package does not embed the service-account JSON file.
+
+Service-account files grant privileged access and must be treated as secrets. Never add one to an installer, APK, source-control repository, chat message, or public download. Review Firebase's [Admin SDK setup and key-security guidance](https://firebase.google.com/docs/admin/setup).
 
 ## Install the Windows app
 
@@ -118,4 +161,6 @@ flutter run -d <device-id>
 
 - Pair only with a computer you control.
 - Keep the QR code and pairing token private.
-- Do not commit private Firebase credentials or generated configuration files to a public repository.
+- Use a separate Firebase project for each independent deployment.
+- Do not distribute or commit the Firebase Admin service-account JSON file.
+- `firebase_options.dart` and `google-services.json` identify a Firebase app but are not Admin credentials; database access must still be protected with suitable Firebase rules and authentication.

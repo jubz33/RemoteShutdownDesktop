@@ -31,8 +31,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 final DatabaseReference databaseRoot = FirebaseDatabase.instanceFor(
   app: Firebase.app(),
-  databaseURL:
-      "https://remote-sd-desktop-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: DefaultFirebaseOptions.currentPlatform.databaseURL!,
 ).ref();
 
 const Color _backgroundColor = Color(0xFF111315);

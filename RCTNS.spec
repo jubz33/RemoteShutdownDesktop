@@ -21,7 +21,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=tk_binaries,
-    datas=[('firebase_credentials.json', '.')] + tk_datas,
+    datas=tk_datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
