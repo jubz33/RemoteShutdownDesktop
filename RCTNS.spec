@@ -11,6 +11,7 @@ tk_binaries = [
     (str(python_root / 'DLLs' / 'tk86t.dll'), '.'),
 ]
 tk_datas = [
+    (str(python_root / 'Lib' / 'tkinter'), 'tkinter'),
     (str(python_root / 'tcl' / 'tcl8.6'), 'tcl/tcl8.6'),
     (str(python_root / 'tcl' / 'tk8.6'), 'tcl/tk8.6'),
 ]
